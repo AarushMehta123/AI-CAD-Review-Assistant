@@ -51,18 +51,37 @@ uploads = _owned_table("uploads")
 jobs = _owned_table("jobs")
 
 
+# Query parameters some hosts add for their own tooling that libpq rejects
+# (Supabase's Vercel integration appends `supa=...`, Prisma-style `pgbouncer`).
+_FOREIGN_URL_PARAMS = {"supa", "pgbouncer", "connection_limit", "pool_timeout"}
+
+
 def normalize_database_url(url: str) -> str:
     """Accept the plain `postgres://` URLs hosts hand out; use psycopg 3."""
     for prefix in ("postgres://", "postgresql://"):
         if url.startswith(prefix):
-            return "postgresql+psycopg://" + url[len(prefix) :]
-    return url
+            url = "postgresql+psycopg://" + url[len(prefix) :]
+            break
+    base, sep, query = url.partition("?")
+    if not sep:
+        return url
+    kept = [
+        part
+        for part in query.split("&")
+        if part and part.split("=", 1)[0] not in _FOREIGN_URL_PARAMS
+    ]
+    return base + ("?" + "&".join(kept) if kept else "")
 
 
 def make_engine(url: str) -> Engine:
     url = normalize_database_url(url)
+    # Transaction-mode poolers (Supabase on :6543, PgBouncer) cannot keep
+    # server-side prepared statements between transactions.
+    connect_args = {"prepare_threshold": None} if url.startswith("postgresql+psycopg") else {}
     # Serverless Postgres drops idle connections; check before reuse.
-    engine = sa.create_engine(url, pool_pre_ping=True, pool_recycle=300)
+    engine = sa.create_engine(
+        url, pool_pre_ping=True, pool_recycle=300, connect_args=connect_args
+    )
     metadata.create_all(engine)
     return engine
 

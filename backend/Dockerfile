@@ -30,5 +30,6 @@ ENV AIEDA_ENVIRONMENT=production \
     AIEDA_SESSION_COOKIE_SECURE=true \
     AIEDA_MAX_UPLOAD_BYTES=26214400
 
+# Vercel's container runtime sets $PORT; Hugging Face uses 7860.
 EXPOSE 7860
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "7860", "--proxy-headers", "--forwarded-allow-ips", "*"]
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-7860} --proxy-headers --forwarded-allow-ips '*'"]

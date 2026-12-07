@@ -66,6 +66,25 @@ def test_postgres_urls_use_psycopg_driver():
     assert normalize_database_url("sqlite:///x.db") == "sqlite:///x.db"
 
 
+def test_host_specific_url_params_are_dropped():
+    # Supabase's Vercel integration appends `supa=...`, which libpq rejects.
+    assert normalize_database_url(
+        "postgres://u:p@h:6543/postgres?sslmode=require&supa=base-pooler.x"
+    ) == "postgresql+psycopg://u:p@h:6543/postgres?sslmode=require"
+    assert normalize_database_url("postgres://u:p@h/db?pgbouncer=true") == (
+        "postgresql+psycopg://u:p@h/db"
+    )
+
+
+def test_marketplace_database_variable_is_read(monkeypatch):
+    from app.core.config import Settings
+
+    monkeypatch.delenv("AIEDA_DATABASE_URL", raising=False)
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.setenv("POSTGRES_URL", "postgres://u:p@h/db")
+    assert Settings(_env_file=None).database_url.get_secret_value() == "postgres://u:p@h/db"
+
+
 def test_users_and_sessions_round_trip(repo):
     user = repo.add_user(User(email="a@example.com", name="A", password_hash="scrypt$x"))
     assert repo.get_user(user.id).email == "a@example.com"

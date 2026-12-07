@@ -14,8 +14,10 @@ FastAPI backend: CAD upload, Open CASCADE geometry extraction, design-for-manufa
 checks, cost estimation, AI interpretation and PDF reports. The website lives in
 `../frontend` and reaches this API through its `/api` proxy.
 
-The block above configures the Hugging Face Space this folder is deployed to (see
-`.github/workflows/deploy-backend.yml`).
+This folder is a Docker image. It is deployed as its own Vercel project with the
+Container runtime (root directory `backend`, framework preset "Container"); the
+server listens on `$PORT`. The block above configures the alternative Hugging
+Face Space (see `.github/workflows/deploy-backend.yml`).
 
 ## Run locally
 
@@ -27,11 +29,11 @@ python -m venv .venv
 
 Without `AIEDA_DATABASE_URL`, data is kept in `var/` (a JSON store and uploaded files).
 
-## Hosted settings (Space secrets / variables)
+## Hosted settings (environment variables)
 
 | Name | Purpose |
 | --- | --- |
-| `AIEDA_DATABASE_URL` | Postgres URL (e.g. a free Neon database). Keeps accounts, records and uploaded files across restarts. **Secret.** |
+| `AIEDA_DATABASE_URL` | Postgres URL. Keeps accounts, records and uploaded files across restarts. `DATABASE_URL` / `POSTGRES_URL` (set by a Neon or Supabase database connected through the Vercel Marketplace) are read too. **Secret.** |
 | `AIEDA_AI_PROVIDER` | `gemini`, `openrouter` or `none`. |
 | `AIEDA_GEMINI_API_KEY` | Google Gemini key when the provider is `gemini`. **Secret.** |
 

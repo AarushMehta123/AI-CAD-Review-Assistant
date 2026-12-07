@@ -11,7 +11,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import SecretStr, field_validator
+from pydantic import AliasChoices, Field, SecretStr, field_validator
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -45,7 +45,14 @@ class Settings(BaseSettings):
     # When set (e.g. a free Neon Postgres URL), accounts, records and uploaded
     # files are kept in that database, and `data_dir` is only a local cache.
     # Hosts that wipe the disk on restart need this; local development does not.
-    database_url: SecretStr | None = None
+    # Also read under the names Vercel Marketplace databases (Neon, Supabase)
+    # set on a connected project, so connecting one is enough.
+    database_url: SecretStr | None = Field(
+        default=None,
+        validation_alias=AliasChoices(
+            "AIEDA_DATABASE_URL", "DATABASE_URL", "POSTGRES_URL"
+        ),
+    )
     max_upload_bytes: int = 250 * 1024 * 1024  # 250 MB
     upload_retention_hours: int = 24
 
