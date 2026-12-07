@@ -36,6 +36,14 @@ app.add_middleware(
 
 register_error_handlers(app)
 
+
+@app.middleware("http")
+async def _no_shared_caching(request, call_next):
+    """Responses are per account; no proxy or CDN in front may cache them."""
+    response = await call_next(request)
+    response.headers.setdefault("Cache-Control", "no-store")
+    return response
+
 app.include_router(health.router, prefix=settings.api_prefix)
 app.include_router(auth.router, prefix=settings.api_prefix)
 app.include_router(uploads.router, prefix=settings.api_prefix)

@@ -42,6 +42,10 @@ class Settings(BaseSettings):
     # separate request from the upload. Files are working data, not archives:
     # see `upload_retention_hours` and DELETE /uploads/{id}.
     data_dir: Path = BACKEND_ROOT / "var"
+    # When set (e.g. a free Neon Postgres URL), accounts, records and uploaded
+    # files are kept in that database, and `data_dir` is only a local cache.
+    # Hosts that wipe the disk on restart need this; local development does not.
+    database_url: SecretStr | None = None
     max_upload_bytes: int = 250 * 1024 * 1024  # 250 MB
     upload_retention_hours: int = 24
 

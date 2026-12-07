@@ -3,8 +3,12 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
+
+import pytest
 
 from app.core.config import get_settings
+from tests.conftest import SQL_MODE
 
 
 def _upload(client, step_file):
@@ -42,13 +46,24 @@ def test_session_cookie_is_http_only(anon_client):
     assert "samesite=lax" in cookie
 
 
+def _raw_store_text() -> str:
+    """Everything the active backend wrote to disk, as text."""
+    settings = get_settings()
+    if settings.database_url is not None:
+        db_path = settings.database_url.get_secret_value().removeprefix("sqlite:///")
+        return Path(db_path).read_bytes().decode("latin-1")
+    return settings.db_file.read_text(encoding="utf-8")
+
+
 def test_password_is_stored_hashed_and_session_token_is_not_stored(client):
-    store = json.loads(get_settings().db_file.read_text(encoding="utf-8"))
-    (user,) = store["users"].values()
-    assert user["password_hash"].startswith("scrypt$")
-    assert "drafting-table" not in json.dumps(store)
+    from app.api import deps
+
+    user = deps.get_repository().get_user_by_email("tester@example.com")
+    assert user.password_hash.startswith("scrypt$")
+    raw = _raw_store_text()
+    assert "drafting-table" not in raw
     token = client.cookies.get(get_settings().session_cookie_name)
-    assert token and token not in json.dumps(store)
+    assert token and token not in raw
 
 
 def test_sign_in_and_out(anon_client):
@@ -118,6 +133,7 @@ def test_each_account_sees_only_its_own_uploads(client, step_file):
     assert [u["id"] for u in client.get("/api/v1/uploads").json()] == [mine]
 
 
+@pytest.mark.skipif(SQL_MODE, reason="Legacy data only ever lived in the JSON store.")
 def test_first_account_adopts_work_saved_before_accounts(tmp_path, monkeypatch):
     """A local install that predates accounts keeps its history."""
     from fastapi.testclient import TestClient

@@ -28,14 +28,41 @@ from app.storage.base import StorageBackend
 from app.storage.local import LocalStorage
 
 
+def _sql_engine():
+    """The engine for the configured database URL, or None without one."""
+    url = get_settings().database_url
+    if url is None or not url.get_secret_value().strip():
+        return None
+    return _engine_for(url.get_secret_value().strip())
+
+
+@lru_cache
+def _engine_for(url: str):
+    """One connection pool per database URL for the life of the process."""
+    from app.repositories.sql_repo import make_engine
+
+    return make_engine(url)
+
+
 @lru_cache
 def get_repository() -> Repository:
+    engine = _sql_engine()
+    if engine is not None:
+        from app.repositories.sql_repo import SqlRepository
+
+        return SqlRepository(engine)
     return JsonRepository(get_settings().db_file)
 
 
 @lru_cache
 def get_storage() -> StorageBackend:
-    return LocalStorage(get_settings().upload_dir)
+    local = LocalStorage(get_settings().upload_dir)
+    engine = _sql_engine()
+    if engine is not None:
+        from app.storage.database import DatabaseStorage
+
+        return DatabaseStorage(engine, cache=local)
+    return local
 
 
 @lru_cache

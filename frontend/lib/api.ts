@@ -38,8 +38,16 @@ function announceUnauthenticated(path: string) {
   }
 }
 
+/**
+ * Where the browser sends API calls.
+ *
+ * Local development talks to uvicorn on :8000 (set in `.env.local`). A hosted
+ * build leaves it unset and calls its own origin: `next.config.ts` proxies
+ * `/api/*` to the backend, so the session cookie stays first-party.
+ */
 export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
+  process.env.NEXT_PUBLIC_API_BASE_URL ??
+  (process.env.NODE_ENV === "production" ? "" : "http://localhost:8000");
 
 const API_PREFIX = "/api/v1";
 
@@ -119,7 +127,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       "Could not reach the analysis backend.",
       0,
       "network_error",
-      `Check that the API is running at ${API_BASE_URL}.`,
+      `Check that the API is running at ${API_BASE_URL || "this site's /api proxy"}.`,
     );
   }
 
@@ -240,7 +248,7 @@ export function uploadCadFile(
           "Could not reach the analysis backend.",
           0,
           "network_error",
-          `Check that the API is running at ${API_BASE_URL}.`,
+          `Check that the API is running at ${API_BASE_URL || "this site's /api proxy"}.`,
         ),
       ),
     );

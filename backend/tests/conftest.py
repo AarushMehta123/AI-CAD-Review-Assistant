@@ -12,8 +12,12 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
+import os
+
 from app.api import deps
 from app.core.config import get_settings
+
+SQL_MODE = os.environ.get("AIEDA_TEST_SQL") == "1"
 
 
 @pytest.fixture
@@ -25,6 +29,10 @@ def client(tmp_path, monkeypatch) -> TestClient:
     # the network, spend quota, and pass or fail with the provider's mood.
     # Tests that exercise the agent give it a stub client instead.
     monkeypatch.setenv("AIEDA_AI_PROVIDER", "none")
+    # `AIEDA_TEST_SQL=1 pytest` runs the whole suite against the database
+    # backends used in hosted deployments, on a throwaway SQLite file.
+    if SQL_MODE:
+        monkeypatch.setenv("AIEDA_DATABASE_URL", f"sqlite:///{(tmp_path / 'store.db').as_posix()}")
 
     # These caches are process-wide; clear them so each test rebuilds settings,
     # repository and storage against its own tmp_path.

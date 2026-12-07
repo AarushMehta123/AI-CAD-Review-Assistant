@@ -7,6 +7,16 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: path.resolve(__dirname),
   },
+
+  // Hosted builds proxy the API under this site's own origin. The browser only
+  // ever talks to one site, so the HttpOnly session cookie is first-party and
+  // survives third-party-cookie blocking. Set BACKEND_ORIGIN to the API's URL,
+  // e.g. https://your-name-ai-cad-review-api.hf.space
+  async rewrites() {
+    const backend = process.env.BACKEND_ORIGIN?.replace(/\/+$/, "");
+    if (!backend) return [];
+    return [{ source: "/api/:path*", destination: `${backend}/api/:path*` }];
+  },
 };
 
 export default nextConfig;
