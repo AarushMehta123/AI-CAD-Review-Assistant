@@ -1,4 +1,4 @@
-# API image for a free Hugging Face Docker Space (also runs anywhere Docker does).
+# API image: a Vercel container function or a Hugging Face Docker Space.
 FROM python:3.12-slim
 
 # The OCCT (cadquery-ocp) and VTK wheels link against these X11/OpenGL
@@ -9,18 +9,17 @@ RUN apt-get update \
       libx11-6 libxext6 libxrender1 libxt6 libxi6 libxcursor1 libxinerama1 libxrandr2 \
  && rm -rf /var/lib/apt/lists/*
 
-# Hugging Face runs Spaces as uid 1000.
-RUN useradd -m -u 1000 user
-USER user
-ENV HOME=/home/user \
-    PATH=/home/user/.local/bin:$PATH \
-    PYTHONUNBUFFERED=1
-WORKDIR /home/user/app
+# Packages go into the image's system site-packages, readable by whichever
+# user the host runs the container as (Vercel and Hugging Face differ).
+ENV PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+WORKDIR /app
 
-COPY --chown=user requirements.txt .
-RUN pip install --no-cache-dir --user -r requirements.txt
+COPY requirements.txt .
+RUN pip install -r requirements.txt
 
-COPY --chown=user . .
+COPY . .
 
 # The container disk is wiped on restart: it is only a cache. Accounts, records
 # and uploaded files live in the database named by AIEDA_DATABASE_URL (a Space
@@ -32,4 +31,4 @@ ENV AIEDA_ENVIRONMENT=production \
 
 # Vercel's container runtime sets $PORT; Hugging Face uses 7860.
 EXPOSE 7860
-CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-7860} --proxy-headers --forwarded-allow-ips '*'"]
+CMD ["sh", "-c", "exec python -m uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-7860} --proxy-headers --forwarded-allow-ips '*'"]
