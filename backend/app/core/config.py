@@ -81,15 +81,11 @@ class Settings(BaseSettings):
     # without the operator paying per review.
     openai_api_key: SecretStr | None = None
     openai_base_url: str = "https://openrouter.ai/api/v1"
-    # Free models are served by different upstreams with different capacity.
-    # Ordered by what answered reliably when measured with `python -m evals.run`;
-    # the agent moves down the list when one is busy.
+    # NVIDIA Nemotron 3 Ultra on OpenRouter's free tier. Visitors bring their own
+    # OpenRouter key. Other models can be listed in AIEDA_OPENAI_FALLBACK_MODELS
+    # (a JSON list); the agent moves to them only when the main model is busy.
     openai_model: str = "nvidia/nemotron-3-ultra-550b-a55b:free"
-    openai_fallback_models: list[str] = [
-        "nvidia/nemotron-3-super-120b-a12b:free",
-        "dots-studio/dots-3-note-preview:free",
-        "google/gemma-4-31b-it:free",
-    ]
+    openai_fallback_models: list[str] = []
     openai_timeout_seconds: float = 45.0
     # Total wall-clock budget for one review across every model attempted.
     ai_budget_seconds: float = 75.0

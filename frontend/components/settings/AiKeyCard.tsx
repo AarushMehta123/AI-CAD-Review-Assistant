@@ -13,6 +13,7 @@ import {
   saveVisitorKey,
   subscribeToKey,
 } from "@/lib/visitorKey";
+import { KEY_SOURCES, needsVisitorKey } from "@/components/settings/AiKeyPrompt";
 import type { AiInfo } from "@/types/api";
 
 /**
@@ -51,6 +52,9 @@ export function AiKeyCard({ ai }: { ai: AiInfo | undefined }) {
     );
   }
 
+  const required = needsVisitorKey(ai);
+  const source = KEY_SOURCES[ai.provider];
+
   const apply = (value: string) => {
     saveVisitorKey(value);
     setDraft("");
@@ -61,7 +65,11 @@ export function AiKeyCard({ ai }: { ai: AiInfo | undefined }) {
     <Card>
       <CardHeader
         title="Your AI API key"
-        description="Optional. Use your own free quota instead of this site's shared one."
+        description={
+          required
+            ? "Needed for the written AI interpretation. This site does not provide a shared key."
+            : "Optional. Use your own free quota instead of this site's shared one."
+        }
       />
       <CardBody className="space-y-4">
         <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -73,7 +81,7 @@ export function AiKeyCard({ ai }: { ai: AiInfo | undefined }) {
           ) : (
             <>
               <Badge tone={ai.enabled ? "info" : "warn"}>
-                {ai.enabled ? "Using this site's shared key" : "No AI review available"}
+                {ai.enabled ? "Using this site's shared key" : "No key added yet"}
               </Badge>
               {typeof ai.shared_remaining_today === "number" ? (
                 <span className="text-muted">
@@ -121,6 +129,20 @@ export function AiKeyCard({ ai }: { ai: AiInfo | undefined }) {
         ) : null}
 
         <div className="space-y-1.5 text-[11px] leading-relaxed text-muted">
+          {source ? (
+            <p>
+              Get a free key from{" "}
+              <a
+                href={source.href}
+                target="_blank"
+                rel="noreferrer"
+                className="font-medium text-accent-text underline"
+              >
+                {source.label}
+              </a>
+              .
+            </p>
+          ) : null}
           <p>{ai.note}</p>
           <p>
             The key is stored in this browser only and sent with your analysis

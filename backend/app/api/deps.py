@@ -114,6 +114,11 @@ def get_upload_service(
 # Providers where a review spends the operator's quota or money.
 _METERED_PROVIDERS = {"openrouter", "gemini"}
 
+VISITOR_KEY_NEEDED = (
+    "No AI API key was provided, so the findings above have no written "
+    "interpretation. Add your own free key in Settings and run the analysis again."
+)
+
 
 @lru_cache
 def get_rate_limiter() -> RateLimiter:
@@ -146,6 +151,13 @@ def get_review_agent(
         return build_visitor_agent(visitor_key, settings)
 
     agent = build_review_agent(settings)
+    if (
+        agent.client is None
+        and settings.ai_provider in _METERED_PROVIDERS
+        and settings.allow_visitor_api_key
+    ):
+        # No shared key: the visitor brings their own. Tell them, not the operator.
+        return DesignReviewAgent(None, disabled_reason=VISITOR_KEY_NEEDED)
     if agent.client is None or settings.ai_provider not in _METERED_PROVIDERS:
         # Nothing shared to protect: no provider, or a local model that costs
         # the operator nothing per call.

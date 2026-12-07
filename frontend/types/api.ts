@@ -65,7 +65,7 @@ export interface ModuleInfo {
 }
 
 export interface AiInfo {
-  provider: "gemini" | "ollama" | "none";
+  provider: "gemini" | "openrouter" | "ollama" | "none";
   /** True when a review runs without the visitor configuring anything. */
   enabled: boolean;
   accepts_visitor_key: boolean;

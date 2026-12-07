@@ -34,8 +34,14 @@ Without `AIEDA_DATABASE_URL`, data is kept in `var/` (a JSON store and uploaded 
 | Name | Purpose |
 | --- | --- |
 | `AIEDA_DATABASE_URL` | Postgres URL. Keeps accounts, records and uploaded files across restarts. `DATABASE_URL` / `POSTGRES_URL` (set by a Neon or Supabase database connected through the Vercel Marketplace) are read too. **Secret.** |
-| `AIEDA_AI_PROVIDER` | `gemini`, `openrouter` or `none`. |
-| `AIEDA_GEMINI_API_KEY` | Google Gemini key when the provider is `gemini`. **Secret.** |
+
+## AI interpretation
+
+The written interpretation uses NVIDIA Nemotron 3 Ultra (free) through OpenRouter.
+The hosted site sets no shared key: each visitor adds their own free OpenRouter key
+in Settings. It stays in their browser and is sent only with analysis requests.
+Setting `AIEDA_OPENAI_API_KEY` would instead give every visitor a shared,
+rate-limited key.
 
 ## Tests
 

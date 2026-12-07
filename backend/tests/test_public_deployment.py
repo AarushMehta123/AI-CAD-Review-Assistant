@@ -130,3 +130,26 @@ def test_capabilities_describe_the_ai_option(settings, enabled, accepts_key):
     assert info.enabled is enabled
     assert info.accepts_visitor_key is accepts_key
     assert info.note
+
+
+def test_without_a_shared_key_the_visitor_is_asked_for_theirs():
+    """A site that lends no key tells the visitor how to get the AI review."""
+    from app.api.deps import get_review_agent
+
+    class Req:
+        client = None
+
+    agent = get_review_agent(Req(), Settings(ai_provider="gemini", gemini_api_key=None), None)
+    assert agent.client is None
+    assert "Add your own free key in Settings" in agent.disabled_reason
+
+
+def test_without_a_shared_key_a_visitor_key_is_used(monkeypatch):
+    from app.api import deps
+
+    class Req:
+        client = None
+
+    monkeypatch.setattr(deps, "build_visitor_agent", lambda key, settings=None: ("visitor", key))
+    agent = deps.get_review_agent(Req(), Settings(ai_provider="gemini", gemini_api_key=None), "mine")
+    assert agent == ("visitor", "mine")

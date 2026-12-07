@@ -6,6 +6,7 @@ import { Suspense, useEffect, useState } from "react";
 
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Stepper } from "@/components/layout/Stepper";
+import { AiKeyPrompt } from "@/components/settings/AiKeyPrompt";
 import { ModuleSelector } from "@/components/analysis/ModuleSelector";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
@@ -155,6 +156,8 @@ function ConfigureAnalysis() {
       />
 
       <Stepper current={1} />
+
+      <AiKeyPrompt ai={capabilities?.ai} className="mb-6" />
 
       {capError ? (
         <Alert kind="danger" title="Backend unavailable" className="mb-6">

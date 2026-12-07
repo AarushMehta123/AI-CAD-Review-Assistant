@@ -9,6 +9,7 @@ import { RecentAnalyses } from "@/components/dashboard/RecentAnalyses";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { LineChart } from "@/components/charts/LineChart";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { AiKeyPrompt } from "@/components/settings/AiKeyPrompt";
 import { Alert } from "@/components/ui/Alert";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { Reveal } from "@/components/ui/Reveal";
@@ -89,6 +90,8 @@ export default function DashboardPage() {
           {capError.message} {capError.detail}
         </Alert>
       ) : null}
+
+      <AiKeyPrompt ai={capabilities?.ai} className="mb-6" />
 
       {listError && !capError ? (
         <Alert kind="warn" title="Could not load recent activity" className="mb-6">

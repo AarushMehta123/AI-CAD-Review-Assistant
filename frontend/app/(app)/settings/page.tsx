@@ -33,7 +33,7 @@ export default function SettingsPage() {
         </Alert>
       ) : null}
 
-      <div className="mb-6">
+      <div id="ai-key" className="mb-6 scroll-mt-24">
         <AiKeyCard ai={capabilities?.ai} />
       </div>
 
