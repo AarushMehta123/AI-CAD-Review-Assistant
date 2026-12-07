@@ -1,0 +1,61 @@
+{
+  "label": "nemotron-ultra",
+  "overall": 1.0,
+  "cases": [
+    {
+      "case": "sealed_box_moulded",
+      "findings": [
+        "high:enclosed_void"
+      ],
+      "score": 1.0,
+      "metrics": {
+        "coverage": {
+          "score": 1.0,
+          "detail": "all covered"
+        },
+        "blocking_first": {
+          "score": 1.0,
+          "detail": "first note is enclosed_void"
+        },
+        "risk_matches": {
+          "score": 1.0,
+          "detail": "said 'high', expected 'high'"
+        },
+        "grounded": {
+          "score": 1.0,
+          "detail": "all figures traceable"
+        },
+        "mentions_key_numbers": {
+          "score": 1.0,
+          "detail": "1/1 present"
+        },
+        "specific_advice": {
+          "score": 1.0,
+          "detail": "1/1 actionable"
+        },
+        "concise": {
+          "score": 1.0,
+          "detail": "summary 38w, 0 long note(s)"
+        }
+      },
+      "latency_ms": 14832,
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "summary": "The part has a fully enclosed internal void that makes it impossible to injection mould as a single piece \u2014 the core forming the cavity could not be extracted. This is a hard stop for the chosen process.",
+      "notes": [
+        {
+          "finding_id": "enclosed_void",
+          "explanation": "A sealed cavity inside a 50 mm cube with 2 mm walls cannot be formed by a retractable core; the mould would trap the core permanently. At 5 000 units this would require either a multi-part mould with sliding actions (impractical for a fully enclosed void) or splitting the part.",
+          "suggestion": "Split the 50 \u00d7 50 \u00d7 50 mm block into two mouldable halves (e.g., along the XY plane at Z = 25 mm) each with 2 mm walls, add alignment features and a joining method (ultrasonic weld, adhesive, or snap-fits), then mould each half separately.",
+          "priority": 1
+        }
+      ],
+      "questions": [
+        "Draft angles on all vertical faces \u2014 not checked by the current rule set.",
+        "Internal corner radii at the void boundary \u2014 min_internal_corner_radius_mm is null.",
+        "Gate location and ejection strategy for the proposed two halves.",
+        "Whether the 2 mm wall thickness meets the specific ABS grade's minimum for flow length at 50 mm."
+      ],
+      "unverified_figures": []
+    }
+  ]
+}

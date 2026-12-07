@@ -1,0 +1,25 @@
+{
+  "label": "ultra-fixed",
+  "overall": 0.0,
+  "cases": [
+    {
+      "case": "bracket_cnc",
+      "findings": [
+        "medium:high_material_removal"
+      ],
+      "score": 0.0,
+      "metrics": {
+        "available": {
+          "score": 0.0,
+          "detail": "The AI provider's free rate limit was reached. Try again shortly. Provider returned error Tried: nvidia/nemotron-3-ultra-550b-a55b:free, nvidia/nemotron-3-super-120b-a12b:free, dots-studio/dots-3-note-preview:free, google/gemma-4-31b-it:free."
+        }
+      },
+      "latency_ms": 56189,
+      "model": null,
+      "summary": null,
+      "notes": [],
+      "questions": [],
+      "unverified_figures": []
+    }
+  ]
+}

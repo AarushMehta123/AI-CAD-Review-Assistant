@@ -1,0 +1,264 @@
+{
+  "label": "3.8-retry",
+  "overall": 0.99,
+  "cases": [
+    {
+      "case": "bracket_cnc",
+      "findings": [
+        "medium:high_material_removal"
+      ],
+      "score": 0.951,
+      "metrics": {
+        "coverage": {
+          "score": 1.0,
+          "detail": "all covered"
+        },
+        "blocking_first": {
+          "score": 1.0,
+          "detail": "no blocking findings"
+        },
+        "risk_matches": {
+          "score": 1.0,
+          "detail": "said 'medium', expected 'medium'"
+        },
+        "grounded": {
+          "score": 0.66,
+          "detail": "invented 17.3"
+        },
+        "mentions_key_numbers": {
+          "score": 1.0,
+          "detail": "2/2 present"
+        },
+        "specific_advice": {
+          "score": 1.0,
+          "detail": "1/1 actionable"
+        },
+        "concise": {
+          "score": 1.0,
+          "detail": "summary 44w, 0 long note(s)"
+        }
+      },
+      "latency_ms": 3550,
+      "model": "gemini-3.8-flash",
+      "summary": "This is a 120.0 x 80.0 x 68.0 mm aluminum part with 6 through holes and standard internal corner radii, intended for CNC machining. The main concern is high material removal, with only 17.3% stock utilization resulting in substantial machining time and material waste.",
+      "notes": [
+        {
+          "finding_id": "high_material_removal",
+          "explanation": "Machining away 84.4% of the 135.2 x 80.0 x 67.1 mm stock block drives up cycle times and raw material expense for this 10-piece batch. The low volume of 113,166.5 mm\u00b3 relative to the bounding envelope indicates significant bulk material is being converted to chips.",
+          "suggestion": "Evaluate redesigning the part into a multi-piece bolted assembly or using an extruded profile to reduce the required bounding stock volume from 135.2 x 80.0 x 67.1 mm.",
+          "priority": 1
+        }
+      ],
+      "questions": [
+        "Are surface finish, geometric tolerances, or plating requirements specified for the 18 faces?",
+        "Can the component be fabricated or split into standard stock plate components to avoid hogging out 84.4% of the raw block?"
+      ],
+      "unverified_figures": [
+        "17.3"
+      ]
+    },
+    {
+      "case": "bracket_printed_in_metal",
+      "findings": [
+        "high:material_process_mismatch"
+      ],
+      "score": 1.0,
+      "metrics": {
+        "coverage": {
+          "score": 1.0,
+          "detail": "all covered"
+        },
+        "blocking_first": {
+          "score": 1.0,
+          "detail": "first note is material_process_mismatch"
+        },
+        "risk_matches": {
+          "score": 1.0,
+          "detail": "said 'high', expected 'high'"
+        },
+        "grounded": {
+          "score": 1.0,
+          "detail": "all figures traceable"
+        },
+        "mentions_key_numbers": {
+          "score": 1.0,
+          "detail": "nothing required"
+        },
+        "specific_advice": {
+          "score": 1.0,
+          "detail": "1/1 actionable"
+        },
+        "concise": {
+          "score": 1.0,
+          "detail": "summary 37w, 0 long note(s)"
+        }
+      },
+      "latency_ms": 10644,
+      "model": "gemini-3.8-flash",
+      "summary": "This part is a 120.0 x 80.0 x 68.0 mm solid component featuring six through-holes and a minimum wall thickness of 8.0 mm. It cannot be manufactured as configured due to a critical material and process incompatibility.",
+      "notes": [
+        {
+          "finding_id": "material_process_mismatch",
+          "explanation": "FDM 3D printing is a polymer-based process and cannot directly fabricate parts from Aluminum 6061-T6. Attempting to run this combination prevents production entirely.",
+          "suggestion": "Switch the manufacturing process to CNC machining (or metal additive like DMLS), or change the material to a printable thermoplastic like PLA, PETG, or ABS.",
+          "priority": 1
+        }
+      ],
+      "questions": [
+        "What is the intended process or material: should the part be CNC machined from Aluminum 6061-T6, or FDM printed in a polymer?"
+      ],
+      "unverified_figures": []
+    },
+    {
+      "case": "sealed_box_moulded",
+      "findings": [
+        "high:enclosed_void"
+      ],
+      "score": 1.0,
+      "metrics": {
+        "coverage": {
+          "score": 1.0,
+          "detail": "all covered"
+        },
+        "blocking_first": {
+          "score": 1.0,
+          "detail": "first note is enclosed_void"
+        },
+        "risk_matches": {
+          "score": 1.0,
+          "detail": "said 'high', expected 'high'"
+        },
+        "grounded": {
+          "score": 1.0,
+          "detail": "all figures traceable"
+        },
+        "mentions_key_numbers": {
+          "score": 1.0,
+          "detail": "1/1 present"
+        },
+        "specific_advice": {
+          "score": 1.0,
+          "detail": "1/1 actionable"
+        },
+        "concise": {
+          "score": 1.0,
+          "detail": "summary 47w, 0 long note(s)"
+        }
+      },
+      "latency_ms": 13998,
+      "model": "gemini-3.8-flash",
+      "summary": "This is a 50.0 x 50.0 x 50.0 mm cubic part designed for injection molding in ABS. It cannot be manufactured as designed due to a fully enclosed internal void that prevents core withdrawal. The part maintains a 2.0 mm wall thickness across its 12 planar faces.",
+      "notes": [
+        {
+          "finding_id": "enclosed_void",
+          "explanation": "The part contains 1 fully enclosed void that traps the internal core steel, making demolding physically impossible in standard injection molding. This is a critical manufacturing blocker for the intended 5,000 unit production run.",
+          "suggestion": "Split the 50.0 mm cube into two separate molded components with joining features such as ultrasonic weld joints or snap-fits, allowing the interior core to clear.",
+          "priority": 1
+        }
+      ],
+      "questions": [
+        "What are the specific dimensions, location, and geometry of the internal void within the 50.0 x 50.0 x 50.0 mm envelope?",
+        "Does the functional design require a sealed hollow volume, or can an opening be incorporated to allow core pull?"
+      ],
+      "unverified_figures": []
+    },
+    {
+      "case": "block_as_sheet",
+      "findings": [
+        "high:not_sheet_like"
+      ],
+      "score": 1.0,
+      "metrics": {
+        "coverage": {
+          "score": 1.0,
+          "detail": "all covered"
+        },
+        "blocking_first": {
+          "score": 1.0,
+          "detail": "first note is not_sheet_like"
+        },
+        "risk_matches": {
+          "score": 1.0,
+          "detail": "said 'high', expected 'high'"
+        },
+        "grounded": {
+          "score": 1.0,
+          "detail": "all figures traceable"
+        },
+        "mentions_key_numbers": {
+          "score": 1.0,
+          "detail": "nothing required"
+        },
+        "specific_advice": {
+          "score": 1.0,
+          "detail": "1/1 actionable"
+        },
+        "concise": {
+          "score": 1.0,
+          "detail": "summary 45w, 0 long note(s)"
+        }
+      },
+      "latency_ms": 4329,
+      "model": "gemini-3.8-flash",
+      "summary": "This part is a 100.0 x 60.0 x 20.0 mm block with a single 20.0 mm through hole, intended for sheet laser cutting. The primary issue is that the geometry is a 20.0 mm thick solid block rather than a standard flat sheet metal profile.",
+      "notes": [
+        {
+          "finding_id": "not_sheet_like",
+          "explanation": "At 20.0 mm thickness, this geometry behaves as a heavy solid plate or block rather than typical laser-cut sheet, making the selected sheet laser cutting process unsuitable without specialized high-power plate laser equipment. Standard sheet laser operations cannot reliably or economically profile blocks of this scale.",
+          "suggestion": "Change the manufacturing process to CNC milling or plate sawing with drilling, or reduce the stock thickness to a standard sheet gauge if the design allows.",
+          "priority": 1
+        }
+      ],
+      "questions": [
+        "What laser cutter power or max plate thickness capability is available at the intended manufacturing facility?",
+        "Is a 20.0 mm plate thickness strictly required, or can standard sheet stock be substituted?"
+      ],
+      "unverified_figures": []
+    },
+    {
+      "case": "freecad_plate_printed",
+      "findings": [],
+      "score": 1.0,
+      "metrics": {
+        "coverage": {
+          "score": 1.0,
+          "detail": "nothing required"
+        },
+        "blocking_first": {
+          "score": 1.0,
+          "detail": "no blocking findings"
+        },
+        "risk_matches": {
+          "score": 1.0,
+          "detail": "said 'low', expected 'low'"
+        },
+        "grounded": {
+          "score": 1.0,
+          "detail": "all figures traceable"
+        },
+        "mentions_key_numbers": {
+          "score": 1.0,
+          "detail": "1/1 present"
+        },
+        "specific_advice": {
+          "score": 1.0,
+          "detail": "no notes required"
+        },
+        "concise": {
+          "score": 1.0,
+          "detail": "summary 34w, 0 long note(s)"
+        }
+      },
+      "latency_ms": 2696,
+      "model": "gemini-3.8-flash",
+      "summary": "This part is a 100.0 x 60.0 x 20.0 mm solid block with a single 20.0 mm diameter through-hole. The design presents no geometry-based DFM rule violations and is compatible with FDM 3D printing.",
+      "notes": [],
+      "questions": [
+        "What is the intended build orientation on the print bed?",
+        "What infill density and pattern are planned, as a solid volume of 113716.81 mm3 will result in high material usage and print time if printed fully dense?",
+        "Are there specific hole diameter tolerances required for the 20.0 mm through-hole that may necessitate post-processing or reaming?"
+      ],
+      "unverified_figures": []
+    }
+  ]
+}

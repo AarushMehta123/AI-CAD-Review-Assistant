@@ -1,0 +1,228 @@
+/* ===========================================================================
+   Blueprint scenes: four looping technical-drawing animations.
+
+   Pure SVG + CSS so the same markup runs in the app and in the design canvas.
+   Every scene loops on its own clock (--T). Within a loop each part has an
+   absolute time window, written as keyframe percentages, so nothing depends
+   on animation-delay. Each scene's wrapping group fades out at 88-94 %, which
+   hides the instant reset when the loop starts again.
+
+   Lines draw on with `pathLength="1"` + stroke-dashoffset 1 -> 0, so any
+   path, circle or rect draws the same way regardless of its real length.
+
+   Colours come from --bp-* variables so the scenes follow the page theme.
+   With reduced motion every animation is removed and the finished drawing
+   shows, because the un-animated state of each element is its final state.
+=========================================================================== */
+
+/* Blueprint defaults at zero specificity: a page theme that sets --bp-* on
+   :root or [data-theme] always wins, wherever this file is loaded. */
+:where(:root) {
+  --bp-line: #e8f1ff;
+  --bp-soft: rgba(232, 241, 255, 0.62);
+  --bp-faint: rgba(232, 241, 255, 0.2);
+  --bp-hi: #ffd166;
+  --bp-ok: #7fe3a6;
+  --bp-bad: #ff8a80;
+  --bp-fill: #0c2f5c;
+}
+
+.bp-scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.bp-scene text { font-family: var(--font-geist-mono, ui-monospace), ui-monospace, "SF Mono", Menlo, monospace; font-size: 9px; fill: var(--bp-soft); letter-spacing: 0.04em; }
+.bp-scene .ln { fill: none; stroke: var(--bp-line); stroke-width: 1.4; stroke-linejoin: round; }
+.bp-scene .ln-bold { stroke-width: 2; }
+.bp-scene .ln-thin { fill: none; stroke: var(--bp-soft); stroke-width: 0.8; }
+.bp-scene .ln-cons { fill: none; stroke: var(--bp-faint); stroke-width: 0.7; stroke-dasharray: 2 4; }
+.bp-scene .ln-center { fill: none; stroke: var(--bp-soft); stroke-width: 0.7; stroke-dasharray: 10 3 2 3; }
+.bp-scene .ln-dash { fill: none; stroke: var(--bp-soft); stroke-width: 0.8; stroke-dasharray: 4 3; }
+.bp-scene .ln-hi { fill: none; stroke: var(--bp-hi); stroke-width: 1.2; }
+.bp-scene .grid-ln { fill: none; stroke: var(--bp-faint); stroke-width: 0.5; }
+.bp-scene .arrow { fill: var(--bp-soft); }
+.bp-scene .dr { stroke-dasharray: 1; stroke-dashoffset: 0; stroke-linecap: butt; }
+.bp-scene .t-hi { fill: var(--bp-hi); }
+.bp-scene .t-ok { fill: var(--bp-ok); }
+.bp-scene .t-bad { fill: var(--bp-bad); font-weight: 600; }
+.bp-scene .t-line { fill: var(--bp-line); }
+.bp-scene .t-sm { font-size: 7.5px; }
+.bp-scene .t-lg { font-size: 11px; }
+.bp-scene .ta-m { text-anchor: middle; }
+.bp-scene .ta-e { text-anchor: end; }
+
+/* ---- Scene 1: drafting a bracket (T = 12 s) ---------------------------- */
+.bp-s1 { --T: 12s; }
+.bp-s1 .s1-all { animation: bp-all var(--T) infinite; }
+.bp-s1 .s1-frame { animation: s1-frame var(--T) infinite; }
+.bp-s1 .s1-cons { animation: s1-cons var(--T) infinite; }
+.bp-s1 .s1-outline { animation: s1-outline var(--T) linear infinite; }
+.bp-s1 .s1-hole { animation: s1-hole var(--T) infinite; }
+.bp-s1 .s1-cm { animation: s1-cm var(--T) infinite; }
+.bp-s1 .s1-dim { animation: s1-dim var(--T) infinite; }
+.bp-s1 .s1-dimt { animation: s1-dimt var(--T) infinite; }
+.bp-s1 .s1-tb { animation: s1-tb var(--T) infinite; }
+.bp-s1 .s1-tbt { animation: s1-tbt var(--T) infinite; }
+.bp-s1 .s1-pencil { animation: s1-pencil var(--T) linear infinite; }
+.bp-s1 .pencil { fill: var(--bp-fill); stroke: var(--bp-hi); stroke-width: 1.2; stroke-linejoin: round; }
+.bp-s1 .pencil-tip { fill: var(--bp-hi); }
+
+@keyframes bp-all { 0%, 86% { opacity: 1; } 92%, 100% { opacity: 0; } }
+@keyframes s1-frame { 0% { stroke-dashoffset: 1; } 8%, 100% { stroke-dashoffset: 0; } }
+@keyframes s1-cons { 0%, 6% { opacity: 0; } 14%, 100% { opacity: 1; } }
+@keyframes s1-outline { 0%, 14% { stroke-dashoffset: 1; } 44%, 100% { stroke-dashoffset: 0; } }
+@keyframes s1-hole { 0%, 44% { stroke-dashoffset: 1; } 54%, 100% { stroke-dashoffset: 0; } }
+@keyframes s1-cm { 0%, 50% { opacity: 0; } 56%, 100% { opacity: 1; } }
+@keyframes s1-dim { 0%, 54% { stroke-dashoffset: 1; } 66%, 100% { stroke-dashoffset: 0; } }
+@keyframes s1-dimt { 0%, 60% { opacity: 0; } 68%, 100% { opacity: 1; } }
+@keyframes s1-tb { 0%, 66% { stroke-dashoffset: 1; } 74%, 100% { stroke-dashoffset: 0; } }
+@keyframes s1-tbt { 0%, 70% { opacity: 0; } 78%, 100% { opacity: 1; } }
+/* Follows the outline M80 80 H220 V140 H360 V200 H80 Z at constant speed. */
+@keyframes s1-pencil {
+  0%, 12% { opacity: 0; transform: translate(80px, 80px); }
+  14% { opacity: 1; transform: translate(80px, 80px); }
+  19.25% { transform: translate(220px, 80px); }
+  21.5% { transform: translate(220px, 140px); }
+  26.75% { transform: translate(360px, 140px); }
+  29% { transform: translate(360px, 200px); }
+  39.5% { transform: translate(80px, 200px); }
+  44% { opacity: 1; transform: translate(80px, 80px); }
+  48%, 100% { opacity: 0; transform: translate(80px, 80px); }
+}
+
+/* ---- Scene 2: robotic arm in CAD (T = 16 s) ---------------------------- */
+.bp-s2 { --T: 16s; }
+.bp-s2 .win { fill: var(--bp-fill); stroke: var(--bp-soft); stroke-width: 1; }
+.bp-s2 .panel { fill: var(--bp-faint); fill-opacity: 0.25; }
+.bp-s2 .dot { fill: var(--bp-faint); }
+.bp-s2 .tool { fill: none; stroke: var(--bp-faint); stroke-width: 0.8; }
+.bp-s2 .ico { fill: none; stroke: var(--bp-soft); stroke-width: 1; }
+.bp-s2 .toolhi { fill: var(--bp-hi); fill-opacity: 0.22; stroke: var(--bp-hi); stroke-width: 1; animation: s2-toolhi var(--T) infinite; }
+.bp-s2 .ti { fill: var(--bp-hi); fill-opacity: 0.16; opacity: 0; }
+.bp-s2 .cursor { fill: var(--bp-line); stroke: var(--bp-fill); stroke-width: 1; animation: s2-cursor var(--T) infinite; }
+.bp-s2 .s2-all { animation: bp-all var(--T) infinite; }
+.bp-s2 .s2-base { animation: s2-base var(--T) infinite; }
+.bp-s2 .s2-sh { animation: s2-sh var(--T) infinite; }
+.bp-s2 .s2-l1 { animation: s2-l1 var(--T) infinite; }
+.bp-s2 .s2-el { animation: s2-el var(--T) infinite; }
+.bp-s2 .s2-l2 { animation: s2-l2 var(--T) infinite; }
+.bp-s2 .s2-gr { animation: s2-gr var(--T) infinite; }
+.bp-s2 .s2-dim { animation: s2-dim var(--T) infinite; }
+.bp-s2 .s2-arc { animation: s2-arc var(--T) infinite; }
+.bp-s2 .s2-st1 { animation: s2-st1 var(--T) infinite; }
+.bp-s2 .s2-st2 { animation: s2-st2 var(--T) infinite; }
+.bp-s2 .s2-j1, .bp-s2 .s2-j2, .bp-s2 .s2-jaw1, .bp-s2 .s2-jaw2 { transform-box: view-box; }
+.bp-s2 .s2-j1 { transform-origin: 400px 300px; animation: s2-j1 var(--T) ease-in-out infinite; }
+.bp-s2 .s2-j2 { transform-origin: 400px 190px; animation: s2-j2 var(--T) ease-in-out infinite; }
+.bp-s2 .s2-jaw1 { transform-origin: 499px 178px; animation: s2-jaw1 var(--T) ease-in-out infinite; }
+.bp-s2 .s2-jaw2 { transform-origin: 499px 202px; animation: s2-jaw2 var(--T) ease-in-out infinite; }
+.bp-s2 .ti1 { animation: s2-ti1 var(--T) infinite; }
+.bp-s2 .ti2 { animation: s2-ti2 var(--T) infinite; }
+.bp-s2 .ti3 { animation: s2-ti3 var(--T) infinite; }
+.bp-s2 .ti4 { animation: s2-ti4 var(--T) infinite; }
+.bp-s2 .ti5 { animation: s2-ti5 var(--T) infinite; }
+.bp-s2 .ti6 { animation: s2-ti6 var(--T) infinite; }
+.bp-s2 .ti7 { animation: s2-ti7 var(--T) infinite; }
+.bp-s2 .ti8 { animation: s2-ti8 var(--T) infinite; }
+
+@keyframes s2-base { 0%, 3% { stroke-dashoffset: 1; } 10%, 100% { stroke-dashoffset: 0; } }
+@keyframes s2-sh { 0%, 10% { stroke-dashoffset: 1; } 14%, 100% { stroke-dashoffset: 0; } }
+@keyframes s2-l1 { 0%, 14% { stroke-dashoffset: 1; } 22%, 100% { stroke-dashoffset: 0; } }
+@keyframes s2-el { 0%, 22% { stroke-dashoffset: 1; } 25%, 100% { stroke-dashoffset: 0; } }
+@keyframes s2-l2 { 0%, 25% { stroke-dashoffset: 1; } 32%, 100% { stroke-dashoffset: 0; } }
+@keyframes s2-gr { 0%, 32% { stroke-dashoffset: 1; } 38%, 100% { stroke-dashoffset: 0; } }
+@keyframes s2-dim { 0%, 36% { opacity: 0; } 41%, 45% { opacity: 1; } 49%, 100% { opacity: 0; } }
+@keyframes s2-arc { 0%, 46% { opacity: 0; } 51%, 100% { opacity: 1; } }
+@keyframes s2-st1 { 0%, 44% { opacity: 1; } 46%, 100% { opacity: 0; } }
+@keyframes s2-st2 { 0%, 44% { opacity: 0; } 46%, 100% { opacity: 1; } }
+@keyframes s2-j1 { 0%, 46% { transform: rotate(0deg); } 54% { transform: rotate(-28deg); } 64% { transform: rotate(22deg); } 74% { transform: rotate(-12deg); } 82%, 100% { transform: rotate(0deg); } }
+@keyframes s2-j2 { 0%, 46% { transform: rotate(0deg); } 54% { transform: rotate(38deg); } 64% { transform: rotate(-40deg); } 74% { transform: rotate(18deg); } 82%, 100% { transform: rotate(0deg); } }
+@keyframes s2-jaw1 { 0%, 54% { transform: rotate(0deg); } 58% { transform: rotate(-20deg); } 64% { transform: rotate(0deg); } 70% { transform: rotate(-20deg); } 76%, 100% { transform: rotate(0deg); } }
+@keyframes s2-jaw2 { 0%, 54% { transform: rotate(0deg); } 58% { transform: rotate(20deg); } 64% { transform: rotate(0deg); } 70% { transform: rotate(20deg); } 76%, 100% { transform: rotate(0deg); } }
+@keyframes s2-toolhi { 0%, 38% { transform: translateX(0); } 42%, 86% { transform: translateX(110px); } 92%, 100% { transform: translateX(0); } }
+@keyframes s2-cursor {
+  0% { transform: translate(560px, 300px); }
+  3% { transform: translate(494px, 20px); }
+  7% { transform: translate(400px, 340px); }
+  12% { transform: translate(400px, 300px); }
+  18% { transform: translate(400px, 245px); }
+  24% { transform: translate(400px, 190px); }
+  30% { transform: translate(450px, 190px); }
+  36% { transform: translate(512px, 190px); }
+  41% { transform: translate(604px, 20px); }
+  46% { transform: translate(64px, 228px); }
+  54%, 100% { transform: translate(560px, 300px); }
+}
+@keyframes s2-ti1 { 0%, 3% { opacity: 0; } 4%, 10% { opacity: 1; } 12%, 100% { opacity: 0; } }
+@keyframes s2-ti2 { 0%, 10% { opacity: 0; } 11%, 14% { opacity: 1; } 15%, 100% { opacity: 0; } }
+@keyframes s2-ti3 { 0%, 14% { opacity: 0; } 15%, 22% { opacity: 1; } 23%, 100% { opacity: 0; } }
+@keyframes s2-ti4 { 0%, 22% { opacity: 0; } 23%, 25% { opacity: 1; } 26%, 100% { opacity: 0; } }
+@keyframes s2-ti5 { 0%, 25% { opacity: 0; } 26%, 32% { opacity: 1; } 33%, 100% { opacity: 0; } }
+@keyframes s2-ti6 { 0%, 32% { opacity: 0; } 33%, 35% { opacity: 1; } 36%, 100% { opacity: 0; } }
+@keyframes s2-ti7 { 0%, 35% { opacity: 0; } 36%, 39% { opacity: 1; } 40%, 100% { opacity: 0; } }
+@keyframes s2-ti8 { 0%, 46% { opacity: 0; } 47%, 86% { opacity: 1; } 88%, 100% { opacity: 0; } }
+
+/* ---- Scene 3: gear pair in mesh (T = 12 s; gears spin on their own) ---- */
+.bp-s3 { --T: 12s; }
+.bp-s3 .s3-all { animation: bp-all var(--T) infinite; }
+.bp-s3 .s3-frame { animation: s1-frame var(--T) infinite; }
+.bp-s3 .s3-cl { animation: s3-cl var(--T) infinite; }
+.bp-s3 .s3-gear { animation: s3-gear var(--T) infinite; }
+.bp-s3 .s3-hub { animation: s3-hub var(--T) infinite; }
+.bp-s3 .s3-pc { animation: s3-pc var(--T) infinite; }
+.bp-s3 .s3-lab { animation: s3-lab var(--T) infinite; }
+.bp-s3 .s3-g1 { animation: s3-spin 16s linear infinite; }
+.bp-s3 .s3-g2 { animation: s3-spin-r 10s linear infinite; }
+.bp-s3 .pp { fill: var(--bp-hi); }
+.bp-s3 .ring { fill: none; stroke: var(--bp-hi); stroke-width: 1; transform-box: fill-box; transform-origin: center; animation: bp-ping 2s ease-out infinite; }
+
+@keyframes s3-cl { 0%, 4% { opacity: 0; } 12%, 100% { opacity: 1; } }
+@keyframes s3-gear { 0%, 6% { stroke-dashoffset: 1; } 28%, 100% { stroke-dashoffset: 0; } }
+@keyframes s3-hub { 0%, 22% { stroke-dashoffset: 1; } 32%, 100% { stroke-dashoffset: 0; } }
+@keyframes s3-pc { 0%, 26% { opacity: 0; } 34%, 100% { opacity: 1; } }
+@keyframes s3-lab { 0%, 32% { opacity: 0; } 42%, 100% { opacity: 1; } }
+@keyframes s3-spin { to { transform: rotate(360deg); } }
+@keyframes s3-spin-r { to { transform: rotate(-360deg); } }
+@keyframes bp-ping { 0% { transform: scale(1); opacity: 0.9; } 100% { transform: scale(4); opacity: 0; } }
+
+/* ---- Scene 4: manufacturability scan (T = 12 s) ------------------------ */
+.bp-s4 { --T: 12s; }
+.bp-s4 .s4-all { animation: bp-all var(--T) infinite; }
+.bp-s4 .s4-outer { animation: s4-outer var(--T) infinite; }
+.bp-s4 .s4-inner { animation: s4-inner var(--T) infinite; }
+.bp-s4 .s4-boss { animation: s4-boss var(--T) infinite; }
+.bp-s4 .s4-scan { animation: s4-scan var(--T) linear infinite; }
+.bp-s4 .scanline { stroke: var(--bp-hi); stroke-width: 1.2; }
+.bp-s4 .scanband { fill: var(--bp-hi); fill-opacity: 0.16; }
+.bp-s4 .mk-ok { fill: none; stroke: var(--bp-ok); stroke-width: 1.1; }
+.bp-s4 .mk-bad { fill: none; stroke: var(--bp-bad); stroke-width: 1.4; }
+.bp-s4 .ring { transform-box: fill-box; transform-origin: center; animation: bp-ping 1.6s ease-out infinite; }
+.bp-s4 .callout { fill: var(--bp-fill); stroke: var(--bp-bad); stroke-width: 1; }
+.bp-s4 .s4-m1 { animation: s4-m1 var(--T) infinite; }
+.bp-s4 .s4-m2 { animation: s4-m2 var(--T) infinite; }
+.bp-s4 .s4-m3 { animation: s4-m3 var(--T) infinite; }
+.bp-s4 .s4-m4 { animation: s4-m4 var(--T) infinite; }
+.bp-s4 .s4-m5 { animation: s4-m5 var(--T) infinite; }
+.bp-s4 .s4-m6 { animation: s4-m6 var(--T) infinite; }
+.bp-s4 .s4-call { animation: s4-call var(--T) infinite; }
+
+@keyframes s4-outer { 0% { stroke-dashoffset: 1; } 14%, 100% { stroke-dashoffset: 0; } }
+@keyframes s4-inner { 0%, 10% { stroke-dashoffset: 1; } 22%, 100% { stroke-dashoffset: 0; } }
+@keyframes s4-boss { 0%, 18% { stroke-dashoffset: 1; } 26%, 100% { stroke-dashoffset: 0; } }
+@keyframes s4-scan { 0%, 27% { opacity: 0; transform: translateX(40px); } 28% { opacity: 1; transform: translateX(40px); } 62% { opacity: 1; transform: translateX(440px); } 64%, 100% { opacity: 0; transform: translateX(440px); } }
+@keyframes s4-m1 { 0%, 30.5% { opacity: 0; } 32%, 100% { opacity: 1; } }
+@keyframes s4-m2 { 0%, 38% { opacity: 0; } 39.5%, 100% { opacity: 1; } }
+@keyframes s4-m3 { 0%, 41.5% { opacity: 0; } 43%, 100% { opacity: 1; } }
+@keyframes s4-m4 { 0%, 46.5% { opacity: 0; } 48%, 100% { opacity: 1; } }
+@keyframes s4-m5 { 0%, 52.5% { opacity: 0; } 54%, 100% { opacity: 1; } }
+@keyframes s4-m6 { 0%, 58% { opacity: 0; } 59.5%, 100% { opacity: 1; } }
+@keyframes s4-call { 0%, 64% { opacity: 0; } 72%, 100% { opacity: 1; } }
+
+/* The finished drawing, still, for viewers who asked for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .bp-scene, .bp-scene * { animation: none !important; }
+  .bp-scene .s4-scan, .bp-scene .s1-pencil, .bp-scene .cursor, .bp-scene .ring,
+  .bp-scene .s2-st2, .bp-scene .s2-arc { display: none; }
+}

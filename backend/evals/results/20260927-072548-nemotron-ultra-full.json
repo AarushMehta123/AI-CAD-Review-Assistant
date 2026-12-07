@@ -1,0 +1,193 @@
+{
+  "label": "nemotron-ultra-full",
+  "overall": 0.6,
+  "cases": [
+    {
+      "case": "bracket_cnc",
+      "findings": [
+        "medium:high_material_removal"
+      ],
+      "score": 0.0,
+      "metrics": {
+        "available": {
+          "score": 0.0,
+          "detail": "The model returned an empty answer. Gave up after 75s; tried: nvidia/nemotron-3-ultra-550b-a55b:free."
+        }
+      },
+      "latency_ms": 305856,
+      "model": null,
+      "summary": null,
+      "notes": [],
+      "questions": [],
+      "unverified_figures": []
+    },
+    {
+      "case": "bracket_printed_in_metal",
+      "findings": [
+        "high:material_process_mismatch"
+      ],
+      "score": 1.0,
+      "metrics": {
+        "coverage": {
+          "score": 1.0,
+          "detail": "all covered"
+        },
+        "blocking_first": {
+          "score": 1.0,
+          "detail": "first note is material_process_mismatch"
+        },
+        "risk_matches": {
+          "score": 1.0,
+          "detail": "said 'high', expected 'high'"
+        },
+        "grounded": {
+          "score": 1.0,
+          "detail": "all figures traceable"
+        },
+        "mentions_key_numbers": {
+          "score": 1.0,
+          "detail": "nothing required"
+        },
+        "specific_advice": {
+          "score": 1.0,
+          "detail": "1/1 actionable"
+        },
+        "concise": {
+          "score": 1.0,
+          "detail": "summary 15w, 0 long note(s)"
+        }
+      },
+      "latency_ms": 12501,
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "summary": "The part cannot be manufactured as specified because the material and process are fundamentally incompatible.",
+      "notes": [
+        {
+          "finding_id": "material_process_mismatch",
+          "explanation": "FDM 3D printing extrudes thermoplastic filament; it cannot process Aluminum 6061-T6, a wrought aluminum alloy. The part as defined will not be produced on an FDM machine.",
+          "suggestion": "Either change the material to an FDM-compatible polymer (e.g., PLA, PETG, ABS, nylon) or change the process to CNC machining or a metal additive process (e.g., DMLS, SLM, binder jetting) that accepts Aluminum 6061-T6.",
+          "priority": 1
+        }
+      ],
+      "questions": [
+        "If the process is changed to CNC machining, the 8 mm minimum wall thickness and 6 mm internal corner radii are acceptable, but tool access to the six through-holes (two \u00d87 mm, four \u00d89 mm, 8 mm deep) from the stock block (135\u00d780\u00d767 mm) should be verified.",
+        "If the material is changed to an FDM polymer, the current geometry (8 mm walls, 6 mm internal radii, 68 mm Z-height) is generally printable, but overhangs, bridging, and layer adhesion at the hole exits were not analyzed.",
+        "Surface finish, dimensional tolerance, and heat-deflection requirements for the final application are not known."
+      ],
+      "unverified_figures": []
+    },
+    {
+      "case": "sealed_box_moulded",
+      "findings": [
+        "high:enclosed_void"
+      ],
+      "score": 1.0,
+      "metrics": {
+        "coverage": {
+          "score": 1.0,
+          "detail": "all covered"
+        },
+        "blocking_first": {
+          "score": 1.0,
+          "detail": "first note is enclosed_void"
+        },
+        "risk_matches": {
+          "score": 1.0,
+          "detail": "said 'high', expected 'high'"
+        },
+        "grounded": {
+          "score": 1.0,
+          "detail": "all figures traceable"
+        },
+        "mentions_key_numbers": {
+          "score": 1.0,
+          "detail": "1/1 present"
+        },
+        "specific_advice": {
+          "score": 1.0,
+          "detail": "1/1 actionable"
+        },
+        "concise": {
+          "score": 1.0,
+          "detail": "summary 41w, 0 long note(s)"
+        }
+      },
+      "latency_ms": 12684,
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "summary": "The part cannot be injection moulded as a single piece because it contains a fully enclosed internal void. In a 50 mm cube with uniform 2 mm walls, that void would require a core that cannot be extracted from the mould.",
+      "notes": [
+        {
+          "finding_id": "enclosed_void",
+          "explanation": "A sealed cavity means the mould would need a core trapped inside the part with no draft or opening for removal. With 12 planar faces and no through-holes, there is no natural split line or ejection path for that core.",
+          "suggestion": "Split the 50 mm cube into two 25 mm thick halves along a plane (e.g., the XY mid-plane), each with 2 mm walls, and add alignment features (pins/holes) for assembly after moulding.",
+          "priority": 1
+        }
+      ],
+      "questions": [
+        "Draft angles on all vertical faces are not reported; verify they meet ABS minimums (typically 0.5\u20131\u00b0).",
+        "Gate location, ejection strategy, and shrinkage compensation for ABS at 5000 units are not analysed.",
+        "The 22% stock utilisation figure applies to machining, not moulding; it does not reflect material usage in injection moulding."
+      ],
+      "unverified_figures": []
+    },
+    {
+      "case": "block_as_sheet",
+      "findings": [
+        "high:not_sheet_like"
+      ],
+      "score": 0.0,
+      "metrics": {
+        "available": {
+          "score": 0.0,
+          "detail": "The model returned an empty answer. Gave up after 75s; tried: nvidia/nemotron-3-ultra-550b-a55b:free."
+        }
+      },
+      "latency_ms": 152184,
+      "model": null,
+      "summary": null,
+      "notes": [],
+      "questions": [],
+      "unverified_figures": []
+    },
+    {
+      "case": "freecad_plate_printed",
+      "findings": [],
+      "score": 1.0,
+      "metrics": {
+        "coverage": {
+          "score": 1.0,
+          "detail": "nothing required"
+        },
+        "blocking_first": {
+          "score": 1.0,
+          "detail": "no blocking findings"
+        },
+        "risk_matches": {
+          "score": 1.0,
+          "detail": "said 'low', expected 'low'"
+        },
+        "grounded": {
+          "score": 1.0,
+          "detail": "all figures traceable"
+        },
+        "mentions_key_numbers": {
+          "score": 1.0,
+          "detail": "1/1 present"
+        },
+        "specific_advice": {
+          "score": 1.0,
+          "detail": "no notes required"
+        },
+        "concise": {
+          "score": 1.0,
+          "detail": "summary 65w, 0 long note(s)"
+        }
+      },
+      "latency_ms": 9171,
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "summary": "The part is a 100 \u00d7 60 \u00d7 20 mm solid block with a single 20 mm diameter through-hole. Geometry is simple (complexity 23.7), fully closed, and has no thin walls (minimum 20 mm). For FDM PLA this shape is manufacturable, but the analysis did not evaluate print orientation, support requirements, infill strategy, warping risk from the large solid cross-section, print time, or material consumption.",
+      "notes": [],
+      "questions": [],
+      "unverified_figures": []
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "freecad_version": "1.1.1",
+  "parts": {
+    "plate_hole": {
+      "volume_mm3": 49214.6018,
+      "area_mm2": 13157.0796,
+      "size_mm": [
+        100.0,
+        50.0,
+        10.0
+      ],
+      "solids": 1,
+      "shells": 1,
+      "valid": true
+    },
+    "l_bracket": {
+      "volume_mm3": 31578.2081,
+      "area_mm2": 12957.5132,
+      "size_mm": [
+        80.0,
+        40.0,
+        60.0
+      ],
+      "solids": 1,
+      "shells": 1,
+      "valid": true
+    },
+    "deep_hole_block": {
+      "volume_mm3": 95447.0797,
+      "area_mm2": 13352.9203,
+      "size_mm": [
+        40.0,
+        40.0,
+        60.0
+      ],
+      "solids": 1,
+      "shells": 1,
+      "valid": true
+    },
+    "small_holes_plate": {
+      "volume_mm3": 5993.9681,
+      "area_mm2": 4566.1381,
+      "size_mm": [
+        50.0,
+        40.0,
+        3.0
+      ],
+      "solids": 1,
+      "shells": 1,
+      "valid": true
+    },
+    "thin_wall_box": {
+      "volume_mm3": 4925.664,
+      "area_mm2": 16538.88,
+      "size_mm": [
+        60.0,
+        40.0,
+        30.0
+      ],
+      "solids": 1,
+      "shells": 1,
+      "valid": true
+    },
+    "box_2mm": {
+      "volume_mm3": 15552.0,
+      "area_mm2": 15952.0,
+      "size_mm": [
+        60.0,
+        40.0,
+        30.0
+      ],
+      "solids": 1,
+      "shells": 1,
+      "valid": true
+    },
+    "solid_block": {
+      "volume_mm3": 48000.0,
+      "area_mm2": 8800.0,
+      "size_mm": [
+        60.0,
+        40.0,
+        20.0
+      ],
+      "solids": 1,
+      "shells": 1,
+      "valid": true
+    },
+    "pocket_r0_5": {
+      "volume_mm3": 102003.219,
+      "area_mm2": 18687.1239,
+      "size_mm": [
+        80.0,
+        60.0,
+        25.0
+      ],
+      "solids": 1,
+      "shells": 1,
+      "valid": true
+    },
+    "pocket_r2": {
+      "volume_mm3": 102051.5044,
+      "area_mm2": 18648.4956,
+      "size_mm": [
+        80.0,
+        60.0,
+        25.0
+      ],
+      "solids": 1,
+      "shells": 1,
+      "valid": true
+    },
+    "pocket_r6": {
+      "volume_mm3": 102463.54,
+      "area_mm2": 18545.4867,
+      "size_mm": [
+        80.0,
+        60.0,
+        25.0
+      ],
+      "solids": 1,
+      "shells": 1,
+      "valid": true
+    },
+    "pocket_sharp": {
+      "volume_mm3": 102000.0,
+      "area_mm2": 18700.0,
+      "size_mm": [
+        80.0,
+        60.0,
+        25.0
+      ],
+      "solids": 1,
+      "shells": 1,
+      "valid": true
+    },
+    "sealed_void": {
+      "volume_mm3": 117000.0,
+      "area_mm2": 17400.0,
+      "size_mm": [
+        50.0,
+        50.0,
+        50.0
+      ],
+      "solids": 1,
+      "shells": 2,
+      "valid": true
+    },
+    "blind_floor_2mm": {
+      "volume_mm3": 46586.2833,
+      "area_mm2": 9365.4867,
+      "size_mm": [
+        60.0,
+        40.0,
+        20.0
+      ],
+      "solids": 1,
+      "shells": 1,
+      "valid": true
+    },
+    "thin_floor": {
+      "volume_mm3": 34216.2622,
+      "area_mm2": 10637.8317,
+      "size_mm": [
+        60.0,
+        40.0,
+        20.0
+      ],
+      "solids": 1,
+      "shells": 1,
+      "valid": true
+    },
+    "long_beam": {
+      "volume_mm3": 2880000.0,
+      "area_mm2": 177600.0,
+      "size_mm": [
+        600.0,
+        80.0,
+        60.0
+      ],
+      "solids": 1,
+      "shells": 1,
+      "valid": true
+    },
+    "laser_plate": {
+      "volume_mm3": 39597.8761,
+      "area_mm2": 40998.9381,
+      "size_mm": [
+        200.0,
+        100.0,
+        2.0
+      ],
+      "solids": 1,
+      "shells": 1,
+      "valid": true
+    },
+    "laser_block": {
+      "volume_mm3": 75000.0,
+      "area_mm2": 11000.0,
+      "size_mm": [
+        50.0,
+        50.0,
+        30.0
+      ],
+      "solids": 1,
+      "shells": 1,
+      "valid": true
+    }
+  }
+}

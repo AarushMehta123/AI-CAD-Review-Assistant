@@ -1,0 +1,167 @@
+{
+  "label": "3.8-flash-low",
+  "overall": 0.4,
+  "cases": [
+    {
+      "case": "bracket_cnc",
+      "findings": [
+        "medium:high_material_removal"
+      ],
+      "score": 0.0,
+      "metrics": {
+        "available": {
+          "score": 0.0,
+          "detail": "The AI provider returned HTTP 503. This model is currently experiencing high demand"
+        }
+      },
+      "latency_ms": 7822,
+      "model": null,
+      "summary": null,
+      "notes": [],
+      "questions": [],
+      "unverified_figures": []
+    },
+    {
+      "case": "bracket_printed_in_metal",
+      "findings": [
+        "high:material_process_mismatch"
+      ],
+      "score": 1.0,
+      "metrics": {
+        "coverage": {
+          "score": 1.0,
+          "detail": "all covered"
+        },
+        "blocking_first": {
+          "score": 1.0,
+          "detail": "first note is material_process_mismatch"
+        },
+        "risk_matches": {
+          "score": 1.0,
+          "detail": "said 'high', expected 'high'"
+        },
+        "grounded": {
+          "score": 1.0,
+          "detail": "all figures traceable"
+        },
+        "mentions_key_numbers": {
+          "score": 1.0,
+          "detail": "nothing required"
+        },
+        "specific_advice": {
+          "score": 1.0,
+          "detail": "1/1 actionable"
+        },
+        "concise": {
+          "score": 1.0,
+          "detail": "summary 41w, 0 long note(s)"
+        }
+      },
+      "latency_ms": 3487,
+      "model": "gemini-3.8-flash",
+      "summary": "This part is a 120.0 x 80.0 x 68.0 mm component featuring 6 through-holes and a minimum wall thickness of 8.0 mm. It cannot be manufactured as specified due to a fundamental mismatch between the selected material and the manufacturing process.",
+      "notes": [
+        {
+          "finding_id": "material_process_mismatch",
+          "explanation": "Standard FDM 3D printing cannot process Aluminum 6061-T6, completely blocking production. The part will fail manufacturing unless the process or material is changed.",
+          "suggestion": "Change the manufacturing process to CNC milling or switch the material to a printable thermoplastic like PLA, ABS, or PETG.",
+          "priority": 1
+        }
+      ],
+      "questions": [
+        "What are the structural and environmental requirements that dictated the choice of Aluminum 6061-T6 over polymers?",
+        "Should this batch of 10 parts be machined via CNC or produced using a metal additive manufacturing process (such as DMLS/SLM)?"
+      ],
+      "unverified_figures": []
+    },
+    {
+      "case": "sealed_box_moulded",
+      "findings": [
+        "high:enclosed_void"
+      ],
+      "score": 1.0,
+      "metrics": {
+        "coverage": {
+          "score": 1.0,
+          "detail": "all covered"
+        },
+        "blocking_first": {
+          "score": 1.0,
+          "detail": "first note is enclosed_void"
+        },
+        "risk_matches": {
+          "score": 1.0,
+          "detail": "said 'high', expected 'high'"
+        },
+        "grounded": {
+          "score": 1.0,
+          "detail": "all figures traceable"
+        },
+        "mentions_key_numbers": {
+          "score": 1.0,
+          "detail": "1/1 present"
+        },
+        "specific_advice": {
+          "score": 1.0,
+          "detail": "1/1 actionable"
+        },
+        "concise": {
+          "score": 1.0,
+          "detail": "summary 43w, 0 long note(s)"
+        }
+      },
+      "latency_ms": 3437,
+      "model": "gemini-3.8-flash",
+      "summary": "This is a 50.0 x 50.0 x 50.0 mm cubic part intended for ABS injection molding with a consistent 2.0 mm wall thickness. It has a critical design flaw consisting of an internal sealed cavity that cannot be molded as a single piece.",
+      "notes": [
+        {
+          "finding_id": "enclosed_void",
+          "explanation": "The part contains 1 fully enclosed void that prevents mold tooling cores from being extracted after molding. This makes the design physically impossible to manufacture as a single-piece injection-molded component.",
+          "suggestion": "Split the 50.0 x 50.0 x 50.0 mm solid into two separate open shells or halves with joining features (such as snap fits or ultrasonic weld joints) so internal cores can be extracted.",
+          "priority": 1
+        }
+      ],
+      "questions": [
+        "Draft angles are not reported; what draft is applied to the exterior and interior planar faces?",
+        "Where is the intended parting line located on the part?"
+      ],
+      "unverified_figures": []
+    },
+    {
+      "case": "block_as_sheet",
+      "findings": [
+        "high:not_sheet_like"
+      ],
+      "score": 0.0,
+      "metrics": {
+        "available": {
+          "score": 0.0,
+          "detail": "The AI provider returned HTTP 503. This model is currently experiencing high demand"
+        }
+      },
+      "latency_ms": 5775,
+      "model": null,
+      "summary": null,
+      "notes": [],
+      "questions": [],
+      "unverified_figures": []
+    },
+    {
+      "case": "freecad_plate_printed",
+      "findings": [],
+      "score": 0.0,
+      "metrics": {
+        "available": {
+          "score": 0.0,
+          "detail": "The AI provider returned HTTP 503. This model is currently experiencing high demand"
+        }
+      },
+      "latency_ms": 6892,
+      "model": null,
+      "summary": null,
+      "notes": [],
+      "questions": [],
+      "unverified_figures": []
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "label": "openrouter-free",
+  "overall": 0.0,
+  "cases": [
+    {
+      "case": "sealed_box_moulded",
+      "findings": [
+        "high:enclosed_void"
+      ],
+      "score": 0.0,
+      "metrics": {
+        "available": {
+          "score": 0.0,
+          "detail": "The AI provider returned an empty answer."
+        }
+      },
+      "latency_ms": 305917,
+      "model": null,
+      "summary": null,
+      "notes": [],
+      "questions": [],
+      "unverified_figures": []
+    }
+  ]
+}

@@ -1,0 +1,263 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ---------------------------------------------------------------------------
+   Design tokens: blueprint paper
+
+   Two sheets of the same drawing set. "Blueprint" (the default, stored as
+   data-theme="dark") is the classic cyanotype: white linework on Prussian
+   blue, with an amber drafting pencil as the single accent. "Paper" is the
+   drafting-table version: blue ink on pale gridded paper, with red pencil.
+
+   Status colours stay distinct in lightness as well as hue so passes and
+   flags read correctly for colour-blind viewers.
+--------------------------------------------------------------------------- */
+:root {
+  --surface-base: #f3f7fc;
+  --surface-panel: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-sunken: #e8eff8;
+  --surface-hover: #e4edf8;
+
+  --text-primary: #0d2a52;
+  --text-secondary: #34507a;
+  --text-muted: #546f96;
+  --text-inverse: #ffffff;
+
+  --border-default: #c9d8ec;
+  --border-strong: #9db6d6;
+  --border-subtle: #dde7f3;
+
+  --accent: #1f5fbf;
+  --accent-hover: #174c9b;
+  --accent-soft: #e1ebf9;
+  --accent-text: #174c9b;
+  --on-accent: #ffffff;
+
+  --ok: #1f7a45;
+  --ok-soft: #e3f3e9;
+  --warn: #a8560a;
+  --warn-soft: #fbefdf;
+  --danger: #b3261e;
+  --danger-soft: #fbe7e5;
+  --info: #1f5fbf;
+  --info-soft: #e1ebf9;
+  --neutral: #546f96;
+  --neutral-soft: #e8eff8;
+
+  --focus-ring: #1f5fbf;
+  --radius: 0.375rem;
+
+  --glass: rgba(255, 255, 255, 0.82);
+  --glow: rgba(31, 95, 191, 0.14);
+
+  /* Drafting grid: fine lines every 20 px, heavier every 100 px. */
+  --grid-minor: rgba(31, 95, 191, 0.07);
+  --grid-major: rgba(31, 95, 191, 0.14);
+
+  /* Line colours for the animated drawings (app/blueprint-anim.css). */
+  --bp-line: #12407f;
+  --bp-soft: rgba(18, 64, 127, 0.66);
+  --bp-faint: rgba(18, 64, 127, 0.18);
+  --bp-hi: #c2410c;
+  --bp-ok: #1f7a45;
+  --bp-bad: #b3261e;
+  --bp-fill: #f3f7fc;
+
+  /* The 3D viewport keeps a dark ground in both themes: a shaded scene needs a
+     consistent backdrop, and CAD tools conventionally use one. */
+  --viewport-bg: #0a1f3a;
+  --panel-float: rgba(255, 255, 255, 0.88);
+}
+
+[data-theme="dark"] {
+  --surface-base: #0c2f5c;
+  --surface-panel: #10376a;
+  --surface-raised: #143f76;
+  --surface-sunken: #0a2850;
+  --surface-hover: #174580;
+
+  --text-primary: #eef5ff;
+  --text-secondary: #b9cdea;
+  --text-muted: #8fb0dc;
+  --text-inverse: #0c2f5c;
+
+  --border-default: #2f5b93;
+  --border-strong: #4d7ab3;
+  --border-subtle: #1d4679;
+
+  --accent: #ffd166;
+  --accent-hover: #ffdd8c;
+  --accent-soft: rgba(255, 209, 102, 0.14);
+  --accent-text: #ffd98a;
+  --on-accent: #0c2f5c;
+
+  --ok: #7fe3a6;
+  --ok-soft: rgba(127, 227, 166, 0.14);
+  --warn: #ffb36b;
+  --warn-soft: rgba(255, 179, 107, 0.14);
+  --danger: #ff8a80;
+  --danger-soft: rgba(255, 138, 128, 0.15);
+  --info: #9cc8ff;
+  --info-soft: rgba(156, 200, 255, 0.14);
+  --neutral: #a9c0e0;
+  --neutral-soft: rgba(169, 192, 224, 0.12);
+
+  --focus-ring: #ffd166;
+
+  --glass: rgba(14, 52, 100, 0.78);
+  --glow: rgba(255, 209, 102, 0.16);
+
+  --grid-minor: rgba(232, 241, 255, 0.05);
+  --grid-major: rgba(232, 241, 255, 0.12);
+
+  --bp-line: #e8f1ff;
+  --bp-soft: rgba(232, 241, 255, 0.62);
+  --bp-faint: rgba(232, 241, 255, 0.2);
+  --bp-hi: #ffd166;
+  --bp-ok: #7fe3a6;
+  --bp-bad: #ff8a80;
+  --bp-fill: #0c2f5c;
+
+  --viewport-bg: #071a33;
+  --panel-float: rgba(12, 47, 92, 0.88);
+}
+
+@theme inline {
+  --color-base: var(--surface-base);
+  --color-panel: var(--surface-panel);
+  --color-raised: var(--surface-raised);
+  --color-sunken: var(--surface-sunken);
+  --color-hover: var(--surface-hover);
+
+  --color-primary: var(--text-primary);
+  --color-secondary: var(--text-secondary);
+  --color-muted: var(--text-muted);
+  --color-inverse: var(--text-inverse);
+
+  --color-line: var(--border-default);
+  --color-line-strong: var(--border-strong);
+  --color-line-subtle: var(--border-subtle);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+  --color-on-accent: var(--on-accent);
+
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-neutral: var(--neutral);
+  --color-neutral-soft: var(--neutral-soft);
+  --color-glass: var(--glass);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  --font-display: var(--font-plex-condensed), "Arial Narrow", ui-sans-serif, sans-serif;
+}
+
+* {
+  border-color: var(--border-default);
+}
+
+body {
+  background: var(--surface-base);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* Tabular figures keep measurement columns aligned. */
+.numeric {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Condensed technical face for headings, like the lettering in a drawing's
+   title block. */
+.display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+/* Small uppercase label in the style of a drawing annotation. */
+.annot {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.glass {
+  background: var(--glass);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+}
+
+.glow-edge {
+  box-shadow:
+    0 0 0 1px var(--border-default),
+    0 8px 40px -12px var(--glow);
+}
+
+/* The drafting grid behind every page. Pure CSS, no image request. */
+.grain::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(var(--grid-minor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+  background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+  background-position: -1px -1px;
+}
+
+/* Registration ticks on a panel's corners, like the trim marks on a sheet. */
+.sheet-corners {
+  position: relative;
+}
+.sheet-corners::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  pointer-events: none;
+  --tick: var(--border-strong);
+  background:
+    linear-gradient(var(--tick), var(--tick)) top left / 10px 1px,
+    linear-gradient(var(--tick), var(--tick)) top left / 1px 10px,
+    linear-gradient(var(--tick), var(--tick)) top right / 10px 1px,
+    linear-gradient(var(--tick), var(--tick)) top right / 1px 10px,
+    linear-gradient(var(--tick), var(--tick)) bottom left / 10px 1px,
+    linear-gradient(var(--tick), var(--tick)) bottom left / 1px 10px,
+    linear-gradient(var(--tick), var(--tick)) bottom right / 10px 1px,
+    linear-gradient(var(--tick), var(--tick)) bottom right / 1px 10px;
+  background-repeat: no-repeat;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

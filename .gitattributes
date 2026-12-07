@@ -1,0 +1,7 @@
+# Keep binary CAD/report files byte-for-byte.
+*.pdf binary
+*.FCStd binary
+*.fcstd binary
+*.png binary
+*.jpg binary
+*.ico binary

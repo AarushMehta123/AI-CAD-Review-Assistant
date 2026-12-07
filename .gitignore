@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+backend/.venv/
+# Uploaded CAD files, accounts and the JSON metadata store (working data).
+# Git has no trailing comments, so this note sits on its own line.
+backend/var/
+backend/.env
+**/.env
+**/.env.local
+
+# Node / Next.js
+node_modules/
+frontend/.next/
+frontend/out/
+frontend/.env.local
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Test / build caches
+.pytest_cache/
+frontend/tsconfig.tsbuildinfo
+evals/results/
+
+# Local agent / deploy state
+.claude/
+.vercel/

@@ -1,0 +1,2 @@
+# Validation-only dependency, installed into the backend's environment.
+openpyxl==3.1.5
