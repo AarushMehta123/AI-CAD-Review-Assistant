@@ -194,54 +194,41 @@ export const api = {
 };
 
 /**
- * Upload a CAD file with progress reporting.
- *
- * Uses XMLHttpRequest rather than fetch because upload progress events are not
- * available on fetch in browsers. Progress here is genuine bytes-sent, not an
- * animation.
+ * Hosts cap one request body (Vercel: 4.5 MB). Files up to this size go in one
+ * request; larger ones are sent in parts of this size and joined by the API.
  */
-export function uploadCadFile(
-  file: File,
-  handlers: {
-    onProgress?: (percent: number) => void;
+const MAX_REQUEST_BYTES = 4_000_000;
+
+type XhrResult = { status: number; body: unknown };
+
+/** One request with upload progress; rejects only when the network fails. */
+function sendWithProgress(
+  method: string,
+  url: string,
+  body: XMLHttpRequestBodyInit,
+  options: {
+    headers?: Record<string, string>;
+    onProgress?: (loaded: number) => void;
     signal?: AbortSignal;
   } = {},
-): Promise<UploadRecord> {
-  const { onProgress, signal } = handlers;
-
-  return new Promise<UploadRecord>((resolve, reject) => {
-    const form = new FormData();
-    form.append("file", file);
-
+): Promise<XhrResult> {
+  return new Promise<XhrResult>((resolve, reject) => {
+    if (options.signal?.aborted) {
+      reject(new ApiError("Upload cancelled.", 0, "aborted"));
+      return;
+    }
     const xhr = new XMLHttpRequest();
-    xhr.open("POST", `${API_BASE_URL}${API_PREFIX}/uploads`);
+    xhr.open(method, url);
     xhr.responseType = "json";
     xhr.withCredentials = true;
+    for (const [name, value] of Object.entries(options.headers ?? {})) {
+      xhr.setRequestHeader(name, value);
+    }
 
     xhr.upload.addEventListener("progress", (event) => {
-      if (event.lengthComputable && onProgress) {
-        onProgress(Math.round((event.loaded / event.total) * 100));
-      }
+      if (event.lengthComputable) options.onProgress?.(event.loaded);
     });
-
-    xhr.addEventListener("load", () => {
-      const body = xhr.response as (ApiErrorBody & UploadRecord) | null;
-      if (xhr.status === 401) announceUnauthenticated("/uploads");
-      if (xhr.status >= 200 && xhr.status < 300) {
-        onProgress?.(100);
-        resolve(body as UploadRecord);
-        return;
-      }
-      reject(
-        new ApiError(
-          body?.error?.message ?? `Upload failed with status ${xhr.status}.`,
-          xhr.status,
-          body?.error?.code ?? "http_error",
-          body?.error?.detail ?? undefined,
-        ),
-      );
-    });
-
+    xhr.addEventListener("load", () => resolve({ status: xhr.status, body: xhr.response }));
     xhr.addEventListener("error", () =>
       reject(
         new ApiError(
@@ -252,12 +239,95 @@ export function uploadCadFile(
         ),
       ),
     );
+    xhr.addEventListener("abort", () => reject(new ApiError("Upload cancelled.", 0, "aborted")));
 
-    xhr.addEventListener("abort", () =>
-      reject(new ApiError("Upload cancelled.", 0, "aborted")),
-    );
-
-    signal?.addEventListener("abort", () => xhr.abort());
-    xhr.send(form);
+    options.signal?.addEventListener("abort", () => xhr.abort());
+    xhr.send(body);
   });
+}
+
+/** Turn a non-2xx upload response into the error the UI shows. */
+function uploadError(result: XhrResult, path: string): ApiError {
+  const body = result.body as ApiErrorBody | null;
+  if (result.status === 401) announceUnauthenticated(path);
+  if (result.status === 413 && !body?.error) {
+    // Rejected by the host before reaching the API, so there is no JSON body.
+    return new ApiError(
+      "The file is too large for a single request.",
+      413,
+      "payload_too_large",
+    );
+  }
+  return new ApiError(
+    body?.error?.message ?? `Upload failed with status ${result.status}.`,
+    result.status,
+    body?.error?.code ?? "http_error",
+    body?.error?.detail ?? undefined,
+  );
+}
+
+const ok = (result: XhrResult) => result.status >= 200 && result.status < 300;
+
+/** A random id for one multi-part upload (32 hex characters). */
+function newUploadSession(): string {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/**
+ * Upload a CAD file with progress reporting.
+ *
+ * Uses XMLHttpRequest rather than fetch because upload progress events are not
+ * available on fetch in browsers. Progress here is genuine bytes-sent, not an
+ * animation. Files over `MAX_REQUEST_BYTES` are sent in parts, one after
+ * another, and progress covers the whole file.
+ */
+export async function uploadCadFile(
+  file: File,
+  handlers: {
+    onProgress?: (percent: number) => void;
+    signal?: AbortSignal;
+  } = {},
+): Promise<UploadRecord> {
+  const { onProgress, signal } = handlers;
+  const report = (sent: number) =>
+    onProgress?.(Math.min(99, Math.round((sent / Math.max(1, file.size)) * 100)));
+
+  if (file.size <= MAX_REQUEST_BYTES) {
+    const form = new FormData();
+    form.append("file", file);
+    const result = await sendWithProgress("POST", `${API_BASE_URL}${API_PREFIX}/uploads`, form, {
+      onProgress: report,
+      signal,
+    });
+    if (!ok(result)) throw uploadError(result, "/uploads");
+    onProgress?.(100);
+    return result.body as UploadRecord;
+  }
+
+  const session = newUploadSession();
+  const partsUrl = `${API_BASE_URL}${API_PREFIX}/uploads/parts/${session}`;
+  const count = Math.ceil(file.size / MAX_REQUEST_BYTES);
+
+  for (let index = 0; index < count; index += 1) {
+    const start = index * MAX_REQUEST_BYTES;
+    const part = file.slice(start, start + MAX_REQUEST_BYTES);
+    const result = await sendWithProgress("PUT", `${partsUrl}/${index}`, part, {
+      headers: { "Content-Type": "application/octet-stream" },
+      onProgress: (loaded) => report(start + loaded),
+      signal,
+    });
+    if (!ok(result)) throw uploadError(result, "/uploads");
+  }
+
+  const done = await sendWithProgress(
+    "POST",
+    `${partsUrl}/complete`,
+    JSON.stringify({ filename: file.name, parts: count }),
+    { headers: { "Content-Type": "application/json" }, signal },
+  );
+  if (!ok(done)) throw uploadError(done, "/uploads");
+  onProgress?.(100);
+  return done.body as UploadRecord;
 }

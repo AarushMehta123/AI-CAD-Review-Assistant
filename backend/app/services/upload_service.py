@@ -3,6 +3,10 @@
 from __future__ import annotations
 
 import hashlib
+import io
+import math
+import re
+from collections.abc import Iterator
 from pathlib import Path
 from typing import BinaryIO
 
@@ -16,6 +20,40 @@ from app.services.geometry_service import thickness_map_key, view_mesh_key
 from app.storage.base import StorageBackend
 
 _CHUNK = 1024 * 1024
+
+# Hosts cap one request body (Vercel: 4.5 MB), so the browser sends larger files
+# in parts of at most this size and the server joins them.
+MAX_PART_BYTES = 4 * 1024 * 1024
+_SESSION_ID = re.compile(r"^[0-9a-f]{32}$")
+
+
+class _JoinedParts(io.RawIOBase):
+    """Read several stored files back to back as one stream."""
+
+    def __init__(self, paths: list[Path]) -> None:
+        self._paths: Iterator[Path] = iter(paths)
+        self._current: BinaryIO | None = None
+
+    def readable(self) -> bool:
+        return True
+
+    def readinto(self, buffer) -> int:  # type: ignore[override]
+        while True:
+            if self._current is None:
+                nxt = next(self._paths, None)
+                if nxt is None:
+                    return 0
+                self._current = nxt.open("rb")
+            n = self._current.readinto(buffer)
+            if n:
+                return n
+            self._current.close()
+            self._current = None
+
+    def close(self) -> None:
+        if self._current is not None:
+            self._current.close()
+        super().close()
 
 
 class UploadService:
@@ -79,6 +117,9 @@ class UploadService:
             self.storage.delete(storage_key)
             raise ValidationError(mismatch.message, detail=mismatch.detail)
 
+        # `_persist` wrote to the working copy; make it outlive this container.
+        self.storage.commit(storage_key)
+
         record = record.model_copy(
             update={
                 "size_bytes": size,
@@ -117,6 +158,53 @@ class UploadService:
             raise
 
         return total, hasher.hexdigest()
+
+    # --- uploads sent in parts --------------------------------------------
+    def _max_parts(self) -> int:
+        return math.ceil(self.settings.max_upload_bytes / (1024 * 1024)) + 1
+
+    def _part_key(self, owner_id: str | None, session_id: str, index: int) -> str:
+        if not _SESSION_ID.match(session_id):
+            raise ValidationError("Invalid upload session id.")
+        if not 0 <= index < self._max_parts():
+            raise ValidationError("Upload part number is out of range.")
+        # Namespaced by owner: one account cannot add to or finish another's upload.
+        return f"parts/{owner_id or 'anonymous'}/{session_id}/{index:04d}"
+
+    def save_part(
+        self, owner_id: str | None, session_id: str, index: int, content: bytes
+    ) -> int:
+        key = self._part_key(owner_id, session_id, index)
+        if not content:
+            raise ValidationError("Upload part is empty.")
+        if len(content) > MAX_PART_BYTES:
+            raise PayloadTooLargeError(
+                "Upload part is too large.",
+                detail=f"Send parts of at most {MAX_PART_BYTES // (1024 * 1024)} MB.",
+            )
+        # The total size is enforced when the parts are joined (`_persist`).
+        return self.storage.save(key, io.BytesIO(content))
+
+    def complete_parts(
+        self, owner_id: str | None, session_id: str, filename: str | None, parts: int
+    ) -> Upload:
+        """Join the stored parts into one upload, then discard the parts."""
+        self.validate_filename(filename)
+        if not 1 <= parts <= self._max_parts():
+            raise ValidationError("Upload part count is out of range.")
+        keys = [self._part_key(owner_id, session_id, i) for i in range(parts)]
+        try:
+            missing = [i for i, key in enumerate(keys) if not self.storage.exists(key)]
+            if missing:
+                raise ValidationError(
+                    "Some parts of the upload did not arrive.",
+                    detail=f"Missing part(s): {', '.join(str(i) for i in missing)}. Upload the file again.",
+                )
+            with _JoinedParts([self.storage.path(key) for key in keys]) as joined:
+                return self.create_upload(filename, io.BufferedReader(joined), owner_id=owner_id)
+        finally:
+            for key in keys:
+                self.storage.delete(key)
 
     # --- queries -----------------------------------------------------------
     def get(self, upload_id: str, owner_id: str | None = None) -> Upload:

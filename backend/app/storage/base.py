@@ -23,6 +23,14 @@ class StorageBackend(Protocol):
         """
         ...
 
+    def commit(self, key: str) -> None:
+        """Make a file written directly at `path(key)` durable.
+
+        Services stream large files straight to `path()`; a backend whose local
+        disk is only a cache copies the finished file to permanent storage here.
+        """
+        ...
+
     def delete(self, key: str) -> None: ...
 
     def exists(self, key: str) -> bool: ...

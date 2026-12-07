@@ -35,12 +35,18 @@ class DatabaseStorage:
 
     def save(self, key: str, stream: BinaryIO) -> int:
         # Validates the key (no traversal) and writes the local copy first.
-        size = self.cache.save(key, stream)
+        self.cache.save(key, stream)
+        return self.commit(key)
+
+    def commit(self, key: str) -> int:
+        """Copy the local file at `path(key)` into the database."""
         content = self.cache.path(key).read_bytes()
         with self.engine.begin() as conn:
             conn.execute(blobs.delete().where(blobs.c.key == key))
-            conn.execute(blobs.insert().values(key=key, size=size, content=content))
-        return size
+            conn.execute(
+                blobs.insert().values(key=key, size=len(content), content=content)
+            )
+        return len(content)
 
     def path(self, key: str) -> Path:
         local = self.cache.path(key)

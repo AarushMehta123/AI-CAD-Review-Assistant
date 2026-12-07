@@ -30,6 +30,10 @@ class LocalStorage:
     def path(self, key: str) -> Path:
         return self._resolve(key)
 
+    def commit(self, key: str) -> None:
+        """Files at `path()` are already permanent on local disk."""
+        self._resolve(key)
+
     def delete(self, key: str) -> None:
         self._resolve(key).unlink(missing_ok=True)
 

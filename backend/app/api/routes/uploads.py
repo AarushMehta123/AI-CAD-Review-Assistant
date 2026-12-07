@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, File, UploadFile, status
+from fastapi import APIRouter, Depends, File, Request, UploadFile, status
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
+from pydantic import BaseModel, Field
 
 from app.api.deps import get_current_user, get_geometry_service, get_upload_service
 from app.models.domain import Upload, User
@@ -32,6 +34,46 @@ def create_upload(
     fast; it is computed on first use (see `GET /uploads/{id}/geometry`).
     """
     return _to_response(service.create_upload(file.filename, file.file, owner_id=user.id))
+
+
+class CompletePartsRequest(BaseModel):
+    filename: str = Field(min_length=1, max_length=255)
+    parts: int = Field(ge=1)
+
+
+@router.put("/parts/{session_id}/{index}", status_code=status.HTTP_204_NO_CONTENT)
+async def upload_part(
+    session_id: str,
+    index: int,
+    request: Request,
+    service: UploadService = Depends(get_upload_service),
+    user: User = Depends(get_current_user),
+) -> None:
+    """Store one part of a file too large for a single request.
+
+    Hosts limit a request body (Vercel: 4.5 MB), so the browser splits larger
+    files into numbered parts of up to 4 MB, sent as the raw request body, then
+    calls `POST /uploads/parts/{session_id}/complete`.
+    """
+    content = await request.body()
+    await run_in_threadpool(service.save_part, user.id, session_id, index, content)
+
+
+@router.post(
+    "/parts/{session_id}/complete",
+    response_model=UploadResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def complete_parts(
+    session_id: str,
+    body: CompletePartsRequest,
+    service: UploadService = Depends(get_upload_service),
+    user: User = Depends(get_current_user),
+) -> UploadResponse:
+    """Join the parts into one upload, validated exactly like a direct upload."""
+    return _to_response(
+        service.complete_parts(user.id, session_id, body.filename, body.parts)
+    )
 
 
 @router.get("", response_model=list[UploadResponse])

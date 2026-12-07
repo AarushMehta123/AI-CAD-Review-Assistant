@@ -145,3 +145,19 @@ def test_storage_rejects_path_traversal(engine, tmp_path):
     store = DatabaseStorage(engine, LocalStorage(tmp_path / "cache"))
     with pytest.raises(ValueError):
         store.save("../escape.step", io.BytesIO(b"x"))
+
+
+def test_an_upload_reaches_the_database(engine, repo, tmp_path, step_file):
+    """The upload pipeline streams to the working copy; it must also be saved
+    to the database, or a restarted container loses the file."""
+    from app.core.config import Settings
+    from app.services.upload_service import UploadService
+
+    name, content, _ = step_file
+    cache = LocalStorage(tmp_path / "cache")
+    service = UploadService(repo, DatabaseStorage(engine, cache), Settings(_env_file=None))
+    upload = service.create_upload(name, io.BytesIO(content))
+
+    # A new container: empty disk, same database.
+    fresh = DatabaseStorage(engine, LocalStorage(tmp_path / "fresh-cache"))
+    assert fresh.path(upload.storage_key).read_bytes() == content
